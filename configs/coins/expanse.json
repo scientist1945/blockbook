@@ -25,7 +25,7 @@
     "verification_source": "4c7cdd5f2680b690f0103fc39473737447906b61a239d98d6a38404ee3b216f1",
     "extract_command": "tar -C backend --strip 1 -xf",
     "exclude_files": [],
-    "exec_command_template": "/bin/sh -c '{{.Env.BackendInstallPath}}/{{.Coin.Alias}}/gexp --syncmode=full --cache 1024 --datadir {{.Env.BackendDataPath}}/{{.Coin.Alias}}/backend --port 36332 --ws --ws.addr 127.0.0.1 --ws.port {{.Ports.BackendRPC}} --ws.origins \"*\" --ws.api \"web3,eth,txpool,net\" --http --http.addr 127.0.0.1 --http.port 8162 --http.api \"web3,eth,txpool,net\" --http.corsdomain \"*\" 2>>{{.Env.BackendDataPath}}/{{.Coin.Alias}}/backend/{{.Coin.Alias}}.log'",
+    "exec_command_template": "/bin/sh -c '{{.Env.BackendInstallPath}}/{{.Coin.Alias}}/gexp --syncmode=full --cache 2560 --datadir {{.Env.BackendDataPath}}/{{.Coin.Alias}}/backend --port 36332 --ws --ws.addr 127.0.0.1 --ws.port {{.Ports.BackendRPC}} --ws.origins \"*\" --ws.api \"web3,eth,txpool,net\" --http --http.addr 127.0.0.1 --http.port 8162 --http.api \"web3,eth,txpool,net\" --http.corsdomain \"*\" 2>>{{.Env.BackendDataPath}}/{{.Coin.Alias}}/backend/{{.Coin.Alias}}.log'",
     "logrotate_files_template": "{{.Env.BackendDataPath}}/{{.Coin.Alias}}/backend/{{.Coin.Alias}}.log",
     "postinst_script_template": "",
     "service_type": "simple",
@@ -41,7 +41,7 @@
     "internal_binding_template": ":{{.Ports.BlockbookInternal}}",
     "public_binding_template": ":{{.Ports.BlockbookPublic}}",
     "explorer_url": "https://explorer.guardianexpanse.com",
-    "additional_params": "",
+    "additional_params": "-workers=4 -dbcache=768",
     "block_chain": {
       "parse": true,
       "mempool_workers": 8,
