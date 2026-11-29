@@ -1,0 +1,160 @@
+{{define "specific"}}{{$data := .}}
+<h1>NFT Token Detail</h1>
+<div class="row">
+    <div class="col-md-6">
+        <table class="table data-table info-table">
+            <tbody>
+                <tr>
+                    <td style="width: 25%;">Token ID</td>
+                    <td><span class="copyable">{{$data.TokenId}}</span></td>
+                </tr>
+                <tr id="name" style="display: none;">
+                    <td>NTF Name</td>
+                    <td class="copyable"></td>
+                </tr>
+                <tr id="description" style="display: none;">
+                    <td>NTF Description</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td>Contract</td>
+                    <td><a href="/address/{{$data.ContractInfo.Contract}}"><span class="copyable">{{$data.ContractInfo.Contract}}</span></a><br>{{$data.ContractInfo.Name}}</td>
+                </tr>
+                <tr>
+                    <td>Contract type</td>
+                    <td>{{$data.ContractInfo.Type}}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="col-md-6 mt-4" id="image"></div>
+</div>
+<div id="metadatablock">
+    <h5>Metadata</h5>
+    <div class="json">
+        <pre id="raw">Loading metadata from <a href="{{$data.URI}}">{{$data.URI}}</a>...</pre>
+    </div>
+</div>
+<script type="text/javascript">
+    const IPFS_GATEWAYS = [
+        "https://ipfs.io/ipfs/",
+        "https://dweb.link/ipfs/",
+        "https://cloudflare-ipfs.com/ipfs/",
+        "https://w3s.link/ipfs/"
+    ];
+
+    function expandCandidates(rawUrl) {
+        if (!rawUrl) return [];
+        const s = String(rawUrl).trim();
+        if (s.startsWith("ipfs://")) {
+            const pathPart = s.slice(7).replace(/^ipfs\//, "");
+            return IPFS_GATEWAYS.map(gw => gw + pathPart);
+        }
+        const match = s.match(/\/ipfs\/([^?#]+)(.*)$/);
+        if (match) {
+            const cidPath = match[1];
+            const suffix = match[2] || "";
+            const list = [s];
+            for (const gw of IPFS_GATEWAYS) {
+                const alt = gw + cidPath + suffix;
+                if (!list.includes(alt)) list.push(alt);
+            }
+            return list;
+        }
+        return [s];
+    }
+
+    function showImage(s) {
+        const candidates = expandCandidates(s);
+        const img = document.createElement("img");
+        img.className = "border w-100 bg-white";
+        let idx = 0;
+        img.src = candidates[0] || s;
+        img.onerror = function () {
+            idx += 1;
+            if (idx < candidates.length) {
+                img.src = candidates[idx];
+            } else {
+                img.style.display = "none";
+            }
+        };
+        const src = document.getElementById("image");
+        src.innerHTML = "";
+        src.appendChild(img);
+        src.style.display = "block";
+    }
+
+    function nftInfo(id, text) {
+        const src = document.getElementById(id);
+        src.getElementsByTagName("td")[1].innerText = text;
+        src.style.display = '';
+    }
+
+    async function fetchWithFallback(urls) {
+        let lastErr = null;
+        for (const u of urls) {
+            try {
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 8000);
+                const response = await fetch(u, { signal: controller.signal });
+                clearTimeout(timer);
+                if (!response.ok) {
+                    lastErr = new Error("HTTP " + response.status + " from " + u);
+                    continue;
+                }
+                return { response, usedUrl: u };
+            } catch (e) {
+                lastErr = e;
+            }
+        }
+        throw lastErr || new Error("All gateways failed");
+    }
+
+    async function getMetadata() {
+        const rawEl = document.getElementById("raw");
+        try {
+            const uri = {{ jsStr $data.URI }};
+            if (uri) {
+                const candidates = expandCandidates(uri);
+                const { response, usedUrl } = await fetchWithFallback(candidates);
+                const contentType = response.headers.get("content-type") || "";
+
+                if (contentType.toLowerCase().startsWith("image/")) {
+                    showImage(usedUrl);
+                    document.getElementById("metadatablock").style.display = "none";
+                    return;
+                }
+
+                const textBody = await response.text();
+                let data = null;
+                try {
+                    data = JSON.parse(textBody);
+                } catch (_) {
+                    rawEl.innerText = textBody;
+                    return;
+                }
+
+                rawEl.innerHTML = syntaxHighlight(data);
+                if (data.name) {
+                    nftInfo("name", data.name);
+                }
+                if (data.description) {
+                    nftInfo("description", data.description);
+                }
+                const imgField = data.image || data.image_url;
+                if (imgField) {
+                    const imgStr = String(imgField).trim();
+                    if (imgStr.startsWith("ipfs://") || imgStr.startsWith("https://") || imgStr.startsWith("http://") || imgStr.startsWith("data:image/")) {
+                        showImage(imgStr);
+                    }
+                }
+            } else {
+                rawEl.innerText = "Error: cannot get metadata link from blockchain";
+            }
+        } catch (e) {
+            rawEl.innerText = "Error loading metadata: " + e;
+        }
+    }
+    getMetadata();
+</script>
+{{end}}

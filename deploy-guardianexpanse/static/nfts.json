@@ -1,0 +1,18 @@
+{
+  "chainId": 2,
+  "network": "Expanse Mainnet",
+  "collections": [
+    {
+      "name": "BettaCatch",
+      "symbol": "BETTA",
+      "standard": "ERC-1155",
+      "address": "0x68eC6Fb897CFd11194a6E1b39437868879675bA0"
+    },
+    {
+      "name": "EastToken",
+      "symbol": "EST",
+      "standard": "ERC-721",
+      "address": "0xf16E3a9A4E7C28154014b87e172Fe4B1F509fBeb"
+    }
+  ]
+}

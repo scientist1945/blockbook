@@ -1,0 +1,766 @@
+{{define "specific"}}{{$cs := .CoinShortcut}}{{$bb := .Info.Blockbook}}{{$be := .Info.Backend}}
+<a href="/" class="breadcrumb-link">Explorer Guardian Expanse</a>
+
+{{if $bb.InitialSync}}
+<div class="alert alert-danger mb-4">Application is now in initial synchronization and does not provide complete data yet.</div>
+{{end}}
+{{if not $bb.SyncMode}}
+<div class="alert alert-warning mb-4">Synchronization with backend is disabled, the state of index is not up to date.</div>
+{{end}}
+
+<!-- Fila 1: Expanse Status (izquierda) + Pool Stats (derecha) -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-7">
+        <div class="explorer-card" style="height: auto;">
+            <h1>Expanse Status</h1>
+            <p class="explorer-subtitle">Blockchain data for Expanse (EXP), the most recently mined blocks, mempool, transactions, and addresses.</p>
+
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="col-section-title">General</div>
+                    <div class="stat-item">
+                        <div class="stat-label">Coin</div>
+                        <div class="stat-value">{{$bb.Coin}}</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Host</div>
+                        <div class="stat-value">{{$bb.Host}}</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Version / Commit / Build</div>
+                        <div class="stat-value">{{$bb.Version}} / {{$bb.GitCommit}} /<br>{{$bb.BuildTime}}</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Synchronized</div>
+                        <div class="stat-value">
+                            {{if $bb.InSync}}<span class="status-true">true</span>{{else}}<span class="status-false">false</span>{{end}}
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Mempool In Sync</div>
+                        <div class="stat-value">
+                            {{if $bb.InSyncMempool}}<span class="status-true">true</span>{{else}}<span class="status-false">false</span>{{end}}
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Chain</div>
+                        <div class="stat-value">{{$be.Chain}}</div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="col-section-title">Stats</div>
+                    <div class="stat-item">
+                        <div class="stat-label">Last Block</div>
+                        <div class="stat-value"><a id="statBestHeight" href="/block/{{$bb.BestHeight}}">{{formatUint32 $bb.BestHeight}}</a></div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Last Block Update</div>
+                        <div class="stat-value">{{timeSpan $bb.LastBlockTime}}</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Transactions In Mempool</div>
+                        <div class="stat-value"><a id="statMempoolSize" href="/mempool">{{formatInt $bb.MempoolSize}}</a></div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Last Mempool Update</div>
+                        <div class="stat-value">{{timeSpan $bb.LastMempoolTime}}</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Size On Disk</div>
+                        <div class="stat-value">{{formatInt64 $bb.DbSize}}</div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="col-section-title">Backend</div>
+                    {{if $be.BackendError}}
+                    <div class="stat-item">
+                        <div class="stat-label">Backend Error</div>
+                        <div class="stat-value text-danger">{{$be.BackendError}}</div>
+                    </div>
+                    {{end}}
+                    <div class="stat-item">
+                        <div class="stat-label">Version</div>
+                        <div class="stat-value">{{$be.Version}}</div>
+                    </div>
+                    {{if $be.ProtocolVersion}}
+                    <div class="stat-item">
+                        <div class="stat-label">Protocol Version</div>
+                        <div class="stat-value">{{$be.ProtocolVersion}}</div>
+                    </div>
+                    {{end}}
+                    <div class="stat-item">
+                        <div class="stat-label">Last Block</div>
+                        <div class="stat-value">{{formatInt $be.Blocks}}</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Difficulty</div>
+                        <div class="stat-value">{{$be.Difficulty}}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Columna derecha: Estadísticas del Pool de Minería -->
+    <div class="col-lg-5">
+        <style>
+            .pool-widget-card {
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                height: 100%;
+            }
+            .pool-header {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+                gap: 0.5rem;
+                padding-bottom: 0.9rem;
+                margin-bottom: 1rem;
+                border-bottom: 1px solid var(--border-color, #e5e7eb);
+            }
+            .pool-status-title {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.5rem;
+                font-weight: 700;
+                font-size: 0.95rem;
+                color: var(--text-primary, #111827);
+            }
+            .pool-status-dot {
+                width: 9px;
+                height: 9px;
+                border-radius: 50%;
+                background: #10b981;
+                box-shadow: 0 0 8px rgba(16, 185, 129, 0.7);
+            }
+            .pool-algo-badge {
+                font-size: 0.75rem;
+                padding: 0.25rem 0.65rem;
+                border-radius: 8px;
+                border: 1px solid rgba(245, 158, 11, 0.45);
+                background: rgba(245, 158, 11, 0.08);
+                color: var(--text-secondary, #6b7280);
+                font-weight: 500;
+            }
+            .pool-algo-badge strong {
+                color: #d97706;
+            }
+            body.dark-theme .pool-algo-badge strong {
+                color: #f59e0b;
+            }
+            .pool-metrics-grid {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 0.65rem;
+                margin-bottom: 1rem;
+            }
+            .pool-metric-box {
+                padding: 0.7rem 0.85rem;
+                border-radius: 12px;
+                border: 1px solid var(--border-color, #e5e7eb);
+                background: rgba(128, 128, 128, 0.03);
+            }
+            body.dark-theme .pool-metric-box {
+                background: rgba(255, 255, 255, 0.03);
+            }
+            .pool-metric-label {
+                font-size: 0.68rem;
+                text-transform: uppercase;
+                letter-spacing: 0.04em;
+                color: var(--text-secondary, #6b7280);
+                margin-bottom: 0.2rem;
+                font-weight: 600;
+            }
+            .pool-metric-value {
+                font-size: 1.05rem;
+                font-weight: 700;
+                color: #0284c7;
+                line-height: 1.25;
+            }
+            body.dark-theme .pool-metric-value {
+                color: #38bdf8;
+            }
+            .pool-footer-bar {
+                padding-top: 0.9rem;
+                border-top: 1px solid var(--border-color, #e5e7eb);
+                display: flex;
+                flex-direction: column;
+                gap: 0.65rem;
+            }
+            .stratum-box {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 0.5rem;
+                padding: 0.45rem 0.65rem;
+                border-radius: 10px;
+                border: 1px solid var(--border-color, #e5e7eb);
+                background: rgba(128, 128, 128, 0.03);
+                font-size: 0.78rem;
+            }
+            body.dark-theme .stratum-box {
+                background: rgba(255, 255, 255, 0.03);
+            }
+            .stratum-url {
+                font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+                color: var(--text-primary, #111827);
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+            .stratum-copy-btn {
+                border: 1px solid rgba(245, 158, 11, 0.5);
+                background: rgba(245, 158, 11, 0.1);
+                color: #d97706;
+                border-radius: 7px;
+                padding: 0.2rem 0.55rem;
+                font-size: 0.72rem;
+                font-weight: 600;
+                cursor: pointer;
+                flex-shrink: 0;
+            }
+            body.dark-theme .stratum-copy-btn {
+                color: #f59e0b;
+            }
+            .pool-cta-btn {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 0.4rem;
+                width: 100%;
+                padding: 0.6rem 1rem;
+                border-radius: 999px;
+                background: linear-gradient(90deg, #38bdf8 0%, #f97316 100%);
+                color: #ffffff !important;
+                font-weight: 700;
+                font-size: 0.86rem;
+                text-decoration: none;
+                box-shadow: 0 3px 10px rgba(249, 115, 22, 0.22);
+                transition: opacity 0.15s ease;
+            }
+            .pool-cta-btn:hover {
+                opacity: 0.92;
+            }
+        </style>
+
+        <div class="explorer-card pool-widget-card">
+            <div>
+                <div class="pool-header">
+                    <div class="pool-status-title">
+                        <span class="pool-status-dot" id="poolStatusDot"></span>
+                        <span id="poolStatusText">Pool Operativa</span>
+                    </div>
+                    <div class="pool-algo-badge">Algoritmo: <strong>FRKHash (EXP)</strong></div>
+                </div>
+
+                <div class="pool-metrics-grid">
+                    <div class="pool-metric-box">
+                        <div class="pool-metric-label">Hashrate del Pool</div>
+                        <div class="pool-metric-value" id="poolHashrate">—</div>
+                    </div>
+                    <div class="pool-metric-box">
+                        <div class="pool-metric-label">Mineros Activos</div>
+                        <div class="pool-metric-value" id="poolMiners">—</div>
+                    </div>
+                    <div class="pool-metric-box">
+                        <div class="pool-metric-label">Altura del Bloque</div>
+                        <div class="pool-metric-value" id="poolHeight">—</div>
+                    </div>
+                    <div class="pool-metric-box">
+                        <div class="pool-metric-label">Dificultad de Red</div>
+                        <div class="pool-metric-value" id="poolDiff">—</div>
+                    </div>
+                    <div class="pool-metric-box">
+                        <div class="pool-metric-label">Último Bloque</div>
+                        <div class="pool-metric-value" id="poolLastBlock">—</div>
+                    </div>
+                    <div class="pool-metric-box">
+                        <div class="pool-metric-label">Comisión / Pago Mín.</div>
+                        <div class="pool-metric-value">1% / 0.5 EXP</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pool-footer-bar">
+                <div class="stratum-box">
+                    <span style="color:var(--text-secondary); flex-shrink:0;">Stratum 2:</span>
+                    <span class="stratum-url" id="stratumEndpoint" title="stratum2+tcp://pool.guardianexpanse.com:8008">stratum2+tcp://pool.guardianexpanse.com:8008</span>
+                    <button type="button" class="stratum-copy-btn" id="copyStratumBtn">Copiar</button>
+                </div>
+                <a href="https://pool.guardianexpanse.com" target="_blank" rel="noopener noreferrer" class="pool-cta-btn">
+                    Ir al Panel de Minería &rarr;
+                </a>
+            </div>
+        </div>
+
+        <script>
+            (function () {
+                const copyBtn = document.getElementById('copyStratumBtn');
+                if (copyBtn) {
+                    copyBtn.addEventListener('click', function () {
+                        navigator.clipboard.writeText('stratum2+tcp://pool.guardianexpanse.com:8008');
+                        copyBtn.textContent = '¡Copiado!';
+                        setTimeout(() => { copyBtn.textContent = 'Copiar'; }, 1600);
+                    });
+                }
+
+                function fmtHashrate(h) {
+                    const n = Number(h) || 0;
+                    if (n >= 1e9) return (n / 1e9).toFixed(2) + ' GH/s';
+                    if (n >= 1e6) return (n / 1e6).toFixed(2) + ' MH/s';
+                    if (n >= 1e3) return (n / 1e3).toFixed(2) + ' KH/s';
+                    return n.toFixed(0) + ' H/s';
+                }
+
+                function fmtDiff(d) {
+                    const n = Number(d) || 0;
+                    if (n >= 1e9) return (n / 1e9).toFixed(2) + ' G';
+                    if (n >= 1e6) return (n / 1e6).toFixed(2) + ' M';
+                    if (n >= 1e3) return (n / 1e3).toFixed(2) + ' K';
+                    return n.toLocaleString();
+                }
+
+                function fmtAgoEs(tsSec) {
+                    const t = Number(tsSec) || 0;
+                    if (!t) return '—';
+                    const diff = Math.max(0, Math.floor(Date.now() / 1000) - t);
+                    if (diff < 60) return 'hace ' + diff + 's';
+                    if (diff < 3600) return 'hace ' + Math.floor(diff / 60) + 'm';
+                    if (diff < 86400) return 'hace ' + Math.floor(diff / 3600) + 'h';
+                    return 'hace ' + Math.floor(diff / 86400) + 'd';
+                }
+
+                async function loadPoolStats() {
+                    try {
+                        const r = await fetch('/pool-api/stats');
+                        const data = r.ok ? await r.json() : await (await fetch('https://pool.guardianexpanse.com/api/stats')).json();
+                        const node = Array.isArray(data.nodes) && data.nodes[0] ? data.nodes[0] : {};
+
+                        document.getElementById('poolHashrate').textContent = fmtHashrate(data.hashrate);
+                        document.getElementById('poolMiners').textContent = Number(data.minersTotal ?? 0).toLocaleString();
+                        document.getElementById('poolHeight').textContent = node.height ? Number(node.height).toLocaleString() : '—';
+                        document.getElementById('poolDiff').textContent = node.difficulty ? fmtDiff(node.difficulty) : '—';
+                        document.getElementById('poolLastBlock').textContent = fmtAgoEs(data.stats && data.stats.lastBlockFound);
+
+                        document.getElementById('poolStatusText').textContent = 'Pool Operativa';
+                        document.getElementById('poolStatusDot').style.background = '#10b981';
+                    } catch (e) {
+                        document.getElementById('poolStatusText').textContent = 'Pool Sin Conexión';
+                        document.getElementById('poolStatusDot').style.background = '#ef4444';
+                    }
+                }
+
+                loadPoolStats();
+                setInterval(loadPoolStats, 15000);
+            })();
+        </script>
+    </div>
+</div>
+
+<!-- Fila 2: Doble sección Latest blocks + Latest transactions -->
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="explorer-card" style="height: 100%;">
+            <div class="latest-blocks-header">
+                <h2 class="latest-blocks-title">Latest blocks</h2>
+                <span class="live-indicator" title="Auto-updating via API v2">
+                    <span class="live-dot"></span>
+                    <span>Live</span>
+                </span>
+            </div>
+
+            <div id="latestBlocksContainer">
+                <div class="text-center py-4" style="color:var(--text-secondary); font-size:0.88rem;">
+                    Loading latest blocks...
+                </div>
+            </div>
+
+            <a href="/blocks" class="view-all-blocks-link">View all blocks</a>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="explorer-card" style="height: 100%;">
+            <div class="latest-blocks-header">
+                <h2 class="latest-blocks-title">Latest transactions</h2>
+                <span class="live-indicator" title="Auto-updating transactions">
+                    <span class="live-dot"></span>
+                    <span>Live</span>
+                </span>
+            </div>
+
+            <div id="txBannerContainer"></div>
+
+            <div id="latestTxsContainer">
+                <div class="text-center py-4" style="color:var(--text-secondary); font-size:0.88rem;">
+                    Loading latest transactions...
+                </div>
+            </div>
+
+            <a href="/mempool" class="view-all-blocks-link">View all transactions</a>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    const BLOCKS_TO_SHOW = 4;
+    const TXS_TO_SHOW = 5;
+    const MAX_SCAN_BLOCKS = 25;
+    const POLL_INTERVAL_MS = 10000;
+
+    let lastRenderedHeight = null;
+    let cachedBlocks = [];
+    let cachedTxs = [];
+    let pendingNewTxs = [];
+
+    function formatTimeAgo(unixSeconds) {
+        if (!unixSeconds) return '—';
+        const diff = Math.max(0, Math.floor(Date.now() / 1000) - Number(unixSeconds));
+        if (diff < 60) return diff + 's ago';
+        if (diff < 3600) return Math.floor(diff / 60) + 'm ago';
+        if (diff < 86400) return Math.floor(diff / 3600) + 'h ago';
+        return Math.floor(diff / 86400) + 'd ago';
+    }
+
+    function shortAddr(addr) {
+        if (!addr || addr.length < 12) return addr || 'Unknown';
+        return addr.slice(0, 6) + '...' + addr.slice(-4);
+    }
+
+    function shortHash(hash) {
+        if (!hash || hash.length < 16) return hash || '';
+        return hash.slice(0, 14) + '...' + hash.slice(-4);
+    }
+
+    function formatExp(weiStr, decimals = 5) {
+        if (!weiStr || weiStr === '0') return '0';
+        try {
+            const val = Number(BigInt(weiStr)) / 1e18;
+            if (val === 0) return '0';
+            if (val < 0.00001) return '<0.00001';
+            return val.toFixed(decimals).replace(/\.?0+$/, '');
+        } catch (e) {
+            return '0';
+        }
+    }
+
+    function identiconStyle(addr) {
+        if (!addr || addr.length < 10) return 'background: #3b66f5;';
+        const c1 = '#' + addr.replace(/^0x/i, '').slice(0, 6).padEnd(6, '3');
+        const c2 = '#' + addr.replace(/^0x/i, '').slice(-6).padEnd(6, '8');
+        return `background: conic-gradient(from 45deg, ${c1}, ${c2}, ${c1});`;
+    }
+
+    function copyButtonHtml(text, title) {
+        return `<button type="button" class="copy-miner-btn" onclick="navigator.clipboard.writeText('${text}'); this.style.color='#10b981'; setTimeout(()=>this.style.color='',1000);" title="${title}">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+        </button>`;
+    }
+
+    function getBlockHeight(b, fallbackHeight) {
+        const val = b.height ?? b.number ?? b.blockNumber ?? fallbackHeight;
+        return val !== undefined && val !== null ? Number(val) : '';
+    }
+
+    function getBlockTime(b) {
+        return Number(b.time ?? b.blockTime ?? 0) || 0;
+    }
+
+    function extractMiner(blockData) {
+        if (blockData.miner) return blockData.miner;
+        if (blockData.ethereumSpecific && blockData.ethereumSpecific.miner) return blockData.ethereumSpecific.miner;
+        if (Array.isArray(blockData.txs) && blockData.txs.length > 0) {
+            const cb = blockData.txs[0];
+            if (cb.vout && cb.vout[0] && Array.isArray(cb.vout[0].addresses) && cb.vout[0].addresses[0]) {
+                return cb.vout[0].addresses[0];
+            }
+        }
+        return '';
+    }
+
+    function extractReward(blockData) {
+        if (blockData.reward) return formatExp(blockData.reward, 4) + ' EXP';
+        if (blockData.ethereumSpecific && blockData.ethereumSpecific.reward) return formatExp(blockData.ethereumSpecific.reward, 4) + ' EXP';
+        return '2 EXP';
+    }
+
+    function renderBlocks() {
+        const container = document.getElementById('latestBlocksContainer');
+        if (!container || cachedBlocks.length === 0) return;
+
+        container.innerHTML = cachedBlocks.slice(0, BLOCKS_TO_SHOW).map(b => {
+            const bHeight = getBlockHeight(b, b._requestedHeight);
+            const bTime = getBlockTime(b);
+            const miner = extractMiner(b);
+            const txCount = typeof b.txCount === 'number' ? b.txCount : (Array.isArray(b.txs) ? b.txs.length : 0);
+            const reward = extractReward(b);
+            const minerHtml = miner
+                ? `<a href="/address/${miner}" title="${miner}">${shortAddr(miner)}</a> ${copyButtonHtml(miner, 'Copy miner address')}`
+                : '<span>—</span>';
+
+            return `
+            <div class="block-mini-card">
+                <div class="block-mini-top">
+                    <a href="/block/${bHeight}" class="block-height-link">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color:var(--text-secondary);">
+                            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                            <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                        </svg>
+                        <span>${bHeight}</span>
+                    </a>
+                    <span class="block-age live-age" data-ts="${bTime}">${formatTimeAgo(bTime)}</span>
+                </div>
+                <div class="block-meta-row">
+                    <span class="block-meta-label">Txn</span>
+                    <span class="block-meta-val">${txCount}</span>
+                </div>
+                <div class="block-meta-row">
+                    <span class="block-meta-label">Reward</span>
+                    <span class="block-meta-val">${reward}</span>
+                </div>
+                <div class="block-meta-row">
+                    <span class="block-meta-label">Miner</span>
+                    <span class="block-meta-val">${minerHtml}</span>
+                </div>
+            </div>`;
+        }).join('');
+        fetchMissingMiners();
+    }
+
+    async function fetchMissingMiners() {
+        const slice = cachedBlocks.slice(0, BLOCKS_TO_SHOW);
+        let updated = false;
+        await Promise.all(slice.map(async (b) => {
+            if (extractMiner(b) || b._fetchingMiner) return;
+            const h = getBlockHeight(b, b._requestedHeight);
+            if (!h) return;
+            b._fetchingMiner = true;
+            try {
+                const res = await fetch('/rpc', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        jsonrpc: '2.0',
+                        method: 'eth_getBlockByNumber',
+                        params: ['0x' + Number(h).toString(16), false],
+                        id: h
+                    })
+                });
+                const j = await res.json();
+                if (j && j.result && j.result.miner) {
+                    b.miner = j.result.miner;
+                    updated = true;
+                }
+            } catch (e) {
+            } finally {
+                b._fetchingMiner = false;
+            }
+        }));
+        if (updated) renderBlocks();
+    }
+
+    function extractTxAddresses(tx) {
+        const fromAddr =
+            (tx.vin && tx.vin[0] && Array.isArray(tx.vin[0].addresses) && tx.vin[0].addresses[0]) ||
+            (tx.ethereumSpecific && tx.ethereumSpecific.from) ||
+            '';
+        const toAddr =
+            (tx.vout && tx.vout[0] && Array.isArray(tx.vout[0].addresses) && tx.vout[0].addresses[0]) ||
+            (tx.ethereumSpecific && tx.ethereumSpecific.to) ||
+            '';
+        return { fromAddr, toAddr };
+    }
+
+    function renderTransactions(txList) {
+        const container = document.getElementById('latestTxsContainer');
+        if (!container) return;
+
+        if (!txList || txList.length === 0) {
+            container.innerHTML = `<div class="text-center py-4" style="color:var(--text-secondary); font-size:0.88rem;">No recent transactions found in latest scanned blocks.</div>`;
+            return;
+        }
+
+        container.innerHTML = txList.slice(0, TXS_TO_SHOW).map(tx => {
+            const { fromAddr, toAddr } = extractTxAddresses(tx);
+            const callData = tx.ethereumSpecific && tx.ethereumSpecific.data ? tx.ethereumSpecific.data : '';
+            const isContractCall = callData && callData !== '0x' && callData.length > 2;
+            const badgeClass = isContractCall ? 'tx-badge-contract' : 'tx-badge-transfer';
+            const badgeLabel = isContractCall ? 'Contract call' : 'Coin transfer';
+            const ts = tx.blockTime || tx.time || 0;
+            const valExp = formatExp(tx.value, 5);
+            const feeExp = formatExp(tx.fees, 5);
+
+            const toIcon = isContractCall
+                ? `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color:var(--text-secondary); flex-shrink:0;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>`
+                : `<span class="addr-avatar" style="${identiconStyle(toAddr)}"></span>`;
+
+            return `
+            <div class="tx-row">
+                <div class="tx-col-left">
+                    <svg class="tx-type-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                        <line x1="12" y1="16" x2="12" y2="12"></line>
+                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                    </svg>
+                    <div>
+                        <span class="tx-badge ${badgeClass}">${badgeLabel}</span>
+                        <div class="tx-hash-line">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-secondary);">
+                                <polyline points="17 1 21 5 17 9"></polyline>
+                                <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                                <polyline points="7 23 3 19 7 15"></polyline>
+                                <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+                            </svg>
+                            <a href="/tx/${tx.txid}" title="${tx.txid}">${shortHash(tx.txid)}</a>
+                            ${copyButtonHtml(tx.txid, 'Copy transaction hash')}
+                            <span class="tx-time live-age" data-ts="${ts}">${formatTimeAgo(ts)}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tx-col-mid">
+                    <svg class="tx-arrow-down" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <polyline points="19 12 12 19 5 12"></polyline>
+                    </svg>
+                    <div class="tx-addr-stack">
+                        <div class="tx-addr-line">
+                            <span class="addr-avatar" style="${identiconStyle(fromAddr)}"></span>
+                            ${fromAddr ? `<a href="/address/${fromAddr}" title="${fromAddr}">${shortAddr(fromAddr)}</a> ${copyButtonHtml(fromAddr, 'Copy sender address')}` : '<span>System</span>'}
+                        </div>
+                        <div class="tx-addr-line">
+                            ${toIcon}
+                            ${toAddr ? `<a href="/address/${toAddr}" title="${toAddr}">${shortAddr(toAddr)}</a> ${copyButtonHtml(toAddr, 'Copy recipient address')}` : '<span>Contract Creation</span>'}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tx-col-right">
+                    <div class="tx-val-line"><span class="tx-amount-muted">Value</span> ${valExp} <span class="tx-amount-muted">EXP</span></div>
+                    <div class="tx-fee-line">Fee ${feeExp} EXP</div>
+                </div>
+            </div>`;
+        }).join('');
+    }
+
+    window.applyPendingTxs = function () {
+        if (pendingNewTxs.length > 0) {
+            cachedTxs = pendingNewTxs.slice(0, TXS_TO_SHOW);
+            pendingNewTxs = [];
+            document.getElementById('txBannerContainer').innerHTML = '';
+            renderTransactions(cachedTxs);
+        }
+    };
+
+    async function fetchBlockByHeight(h) {
+        try {
+            const r = await fetch('/api/v2/block/' + h);
+            if (!r.ok) return null;
+            const d = await r.json();
+            if (d) d._requestedHeight = h;
+            return d;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    async function fetchLatestData() {
+        try {
+            const res = await fetch('/api/v2');
+            if (!res.ok) return;
+            const info = await res.json();
+            const bestHeight = info && info.blockbook ? Number(info.blockbook.bestHeight) : 0;
+
+            const heightEl = document.getElementById('statBestHeight');
+            if (heightEl && bestHeight) {
+                heightEl.textContent = bestHeight.toLocaleString('en-US').replace(/,/g, ' ');
+                heightEl.href = '/block/' + bestHeight;
+            }
+            const mempoolEl = document.getElementById('statMempoolSize');
+            if (mempoolEl && info.blockbook) {
+                mempoolEl.textContent = info.blockbook.mempoolSize;
+            }
+
+            if (!bestHeight || bestHeight === lastRenderedHeight) return;
+
+            const heights = [];
+            for (let i = 0; i < MAX_SCAN_BLOCKS; i++) {
+                if (bestHeight - i > 0) heights.push(bestHeight - i);
+            }
+
+            const initialBatch = await Promise.all(heights.slice(0, 6).map(fetchBlockByHeight));
+            const validInitial = initialBatch.filter(Boolean);
+            if (validInitial.length > 0) {
+                cachedBlocks = validInitial;
+                renderBlocks();
+            }
+
+            let foundTxs = [];
+            for (const b of validInitial) {
+                if (Array.isArray(b.txs)) {
+                    for (const t of b.txs) {
+                        const { fromAddr } = extractTxAddresses(t);
+                        if (t.txid && fromAddr) {
+                            t.blockTime = getBlockTime(b);
+                            foundTxs.push(t);
+                        }
+                    }
+                }
+            }
+
+            if (foundTxs.length < TXS_TO_SHOW && heights.length > 6) {
+                const extraBatch = await Promise.all(heights.slice(6).map(fetchBlockByHeight));
+                for (const b of extraBatch.filter(Boolean)) {
+                    if (Array.isArray(b.txs)) {
+                        for (const t of b.txs) {
+                            const { fromAddr } = extractTxAddresses(t);
+                            if (t.txid && fromAddr) {
+                                t.blockTime = getBlockTime(b);
+                                foundTxs.push(t);
+                            }
+                        }
+                    }
+                    if (foundTxs.length >= TXS_TO_SHOW) break;
+                }
+            }
+
+            if (cachedTxs.length === 0) {
+                cachedTxs = foundTxs.slice(0, TXS_TO_SHOW);
+                renderTransactions(cachedTxs);
+            } else if (foundTxs.length > 0 && foundTxs[0].txid !== cachedTxs[0].txid) {
+                const existingIds = new Set(cachedTxs.map(t => t.txid));
+                const diffCount = foundTxs.filter(t => !existingIds.has(t.txid)).length;
+                if (diffCount > 0) {
+                    pendingNewTxs = foundTxs;
+                    document.getElementById('txBannerContainer').innerHTML =
+                        `<div class="tx-feed-banner"><a href="javascript:void(0)" onclick="applyPendingTxs()">${diffCount} more transaction${diffCount > 1 ? 's' : ''}</a> have come in</div>`;
+                }
+            }
+
+            lastRenderedHeight = bestHeight;
+        } catch (err) {
+            console.error('Error fetching latest data:', err);
+        }
+    }
+
+    setInterval(() => {
+        document.querySelectorAll('.live-age[data-ts]').forEach(el => {
+            const ts = parseInt(el.getAttribute('data-ts'), 10);
+            if (ts) el.textContent = formatTimeAgo(ts);
+        });
+    }, 1000);
+
+    fetchLatestData();
+    setInterval(fetchLatestData, POLL_INTERVAL_MS);
+})();
+</script>
+{{end}}

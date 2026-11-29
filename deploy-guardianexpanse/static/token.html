@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,shrink-to-fit=no">
+    <link rel="icon" type="image/png" href="/static/img/expansefavicon.png">
+    <link rel="shortcut icon" type="image/png" href="/static/img/expansefavicon.png">
+    <link rel="apple-touch-icon" href="/static/img/expansefavicon.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-Zenh87qX5JnK2Jl0vWa8Ck2rdkQ2Bzep5IDxbcnCeuOxjzrPF/et3URy9Bv1WTRi" crossorigin="anonymous">
+    <link rel="stylesheet" href="/static/css/main.min.2.css">
+    <link rel="stylesheet" href="/static/css/custom.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-OERcA2EqjJCMA+/3y+gxIOqMEjwtxJY7qPCqsdltbNJuaOe923+mo//f6V8Qbsw3" crossorigin="anonymous"></script>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="description" content="Expanse Token Details - Guardian Expanse">
+    <title>Token Details | Guardian Expanse</title>
+    <style>
+        .token-card {
+            background: var(--bg-card, #ffffff);
+            border: 1px solid var(--border-color, #e5e7eb);
+            border-radius: 16px;
+            padding: 1.75rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.03);
+        }
+        body.dark-theme .token-card {
+            background: var(--bg-card, #161a20);
+            border-color: var(--border-color, #262c36);
+        }
+        .token-logo-lg {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: rgba(128, 128, 128, 0.15);
+            flex-shrink: 0;
+        }
+        .stat-box {
+            padding: 1rem 1.15rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-color, #e5e7eb);
+            background: rgba(128, 128, 128, 0.03);
+            height: 100%;
+        }
+        body.dark-theme .stat-box {
+            background: rgba(255, 255, 255, 0.03);
+        }
+        .stat-label {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-secondary, #6b7280);
+            margin-bottom: 0.3rem;
+        }
+        .stat-value {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-primary, inherit);
+            word-break: break-word;
+        }
+        .mono-text {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            word-break: break-all;
+        }
+        .transfers-table {
+            color: var(--text-primary, inherit);
+            margin-bottom: 0;
+            font-size: 0.88rem;
+        }
+        .transfers-table thead th {
+            font-size: 0.74rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary, #6b7280);
+            border-bottom: 1px solid var(--border-color, #e5e7eb);
+            padding: 0.7rem 0.65rem;
+        }
+        .transfers-table tbody td {
+            padding: 0.75rem 0.65rem;
+            vertical-align: middle;
+            border-bottom: 1px solid var(--border-color, #e5e7eb);
+            color: var(--text-primary, inherit);
+        }
+        .tx-link {
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .tx-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+    <script>
+        if (localStorage.getItem('exp-theme') === 'dark') {
+            document.body.classList.add('dark-theme');
+        }
+    </script>
+    <header id="header">
+        <div class="container d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-3">
+                <a class="brand-logo" href="/" title="Explorer Guardian Expanse">
+                    <img src="/static/img/expanse-logo.png" onerror="this.onerror=null;this.src='https://expanse.readthedocs.io/en/latest/_images/expanse-homestead-documentation-logo.png';" alt="Expanse Logo" style="height: 30px; width: auto; object-fit: contain;">
+                    <span>Explorer <span style="font-weight:400; color:var(--text-secondary);">Guardian Expanse</span></span>
+                </a>
+                <button type="button" class="theme-toggle-btn" id="themeToggle" title="Toggle Dark/Light Theme">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="search-wrapper">
+                <form class="search-box" id="search" action="/search" method="get">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-secondary); margin-left:4px;">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input name="q" type="text" class="form-control" placeholder="Search your transaction, an address or a block">
+                    <button type="submit" title="Search">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                    </button>
+                </form>
+            </div>
+
+            <div class="d-flex align-items-center gap-3">
+                <a href="/accounts" class="nav-link" style="font-size:0.9rem; font-weight:500;">Accounts</a>
+                <a href="/tokens" class="nav-link" style="font-size:0.9rem; font-weight:600;">Tokens</a>
+                <a href="/blocks" class="nav-link" style="font-size:0.9rem; font-weight:500;">Blocks</a>
+                <a href="https://pool.guardianexpanse.com" target="_blank" rel="noopener noreferrer" class="nav-link" style="font-size:0.9rem; font-weight:500;">Mining Pool</a>
+            </div>
+        </div>
+    </header>
+
+    <main id="wrap">
+        <div class="container">
+            <div class="mb-3">
+                <a href="/" style="font-size:0.9rem; text-decoration:none;">Explorer Guardian Expanse</a>
+                <span style="color:var(--text-secondary); margin:0 6px;">/</span>
+                <a href="/tokens" style="font-size:0.9rem; text-decoration:none;">Tokens</a>
+                <span style="color:var(--text-secondary); margin:0 6px;">/</span>
+                <span style="font-size:0.9rem; color:var(--text-secondary);" id="tkBreadcrumb">Details</span>
+            </div>
+
+            <div class="token-card">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <img id="tkLogo" class="token-logo-lg" style="display:none;" alt="">
+                    <div>
+                        <h1 class="h3 mb-1" id="tkTitle" style="font-weight:700;">Loading Token...</h1>
+                        <div class="mono-text" style="font-size:0.9rem; color:var(--text-secondary);" id="tkContract"></div>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-sm-6 col-lg-3">
+                        <div class="stat-box">
+                            <div class="stat-label">Symbol</div>
+                            <div class="stat-value" id="tkSymbol">—</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-lg-3">
+                        <div class="stat-box">
+                            <div class="stat-label">Decimals</div>
+                            <div class="stat-value" id="tkDecimals">—</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-lg-3">
+                        <div class="stat-box">
+                            <div class="stat-label">Total Supply</div>
+                            <div class="stat-value" id="tkSupply">Loading...</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-lg-3">
+                        <div class="stat-box">
+                            <div class="stat-label">Network</div>
+                            <div class="stat-value" id="tkNetwork">Expanse (Chain ID 2)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="token-card">
+                <h2 class="h5 mb-1" style="font-weight:700;">Check Token Balance</h2>
+                <p style="color:var(--text-secondary); font-size:0.9rem;" class="mb-3">
+                    Query ERC-20 balance for any Expanse address (0x...).
+                </p>
+                <form id="balanceForm" class="row g-2 align-items-center">
+                    <div class="col-md-8 col-lg-9">
+                        <input type="text" id="walletInput" class="form-control mono-text" placeholder="0x4289B70FB89A699c092fA6c942aAaBFA0397C7c6">
+                    </div>
+                    <div class="col-md-4 col-lg-3 d-grid">
+                        <button type="submit" class="btn btn-primary" style="font-weight:600;">Check Balance</button>
+                    </div>
+                </form>
+                <div id="balanceResult" class="mono-text mt-3" style="font-size:0.95rem; font-weight:600;"></div>
+            </div>
+
+            <div class="token-card">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div>
+                        <h2 class="h5 mb-1" style="font-weight:700;">Recent Transfers</h2>
+                        <p class="mb-0" style="color:var(--text-secondary); font-size:0.88rem;" id="transfersMeta">
+                            Scanning recent blocks for Transfer events...
+                        </p>
+                    </div>
+                    <button type="button" id="scanMoreBtn" class="btn btn-sm btn-outline-secondary" style="display:none;">
+                        Scan older blocks (-10,000)
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table transfers-table">
+                        <thead>
+                            <tr>
+                                <th>Tx Hash</th>
+                                <th>Block</th>
+                                <th>From</th>
+                                <th>To</th>
+                                <th class="text-end">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transfersBody">
+                            <tr><td colspan="5" class="text-center py-4">Loading recent transfers...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer id="footer">
+        <div class="container">
+            <div class="row gy-4">
+                <div class="col-md-6">
+                    <div class="footer-heading">EXPLORER</div>
+                    <div class="row">
+                        <div class="col-6">
+                            <ul class="footer-list">
+                                <li><a href="/">Network Status</a></li>
+                                <li><a href="/blocks">Latest Blocks</a></li>
+                                <li><a href="/mempool">Mempool</a></li>
+                            </ul>
+                        </div>
+                        <div class="col-6">
+                            <ul class="footer-list">
+                                <li><a href="/sendtx">Broadcast Transaction</a></li>
+                                <li><a href="/api/v2" target="_blank" rel="noopener noreferrer">REST API v2</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="footer-heading">GUARDIAN EXPANSE ECOSYSTEM</div>
+                    <div class="row">
+                        <div class="col-6">
+                            <ul class="footer-list">
+                                <li><a href="https://guardianexpanse.com" target="_blank" rel="noopener noreferrer">Guardian Expanse</a></li>
+                                <li><a href="https://pool.guardianexpanse.com" target="_blank" rel="noopener noreferrer">FRKHash Mining Pool</a></li>
+                            </ul>
+                        </div>
+                        <div class="col-6">
+                            <ul class="footer-list">
+                                <li><a href="https://github.com/scientist1945" target="_blank" rel="noopener noreferrer">GitHub Repositories</a></li>
+                                <li><a href="/sendtx">Send Raw Transaction</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom d-flex flex-wrap justify-content-between align-items-center">
+                <span>Guardian Expanse Explorer &bull; Powered by Blockbook</span>
+                <span>Expanse Mainnet (EXP)</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.getElementById('themeToggle').addEventListener('click', function () {
+            document.body.classList.toggle('dark-theme');
+            localStorage.setItem('exp-theme', document.body.classList.contains('dark-theme') ? 'dark' : 'light');
+        });
+
+        (async function () {
+            const params = new URLSearchParams(window.location.search);
+            const pathParts = window.location.pathname.split('/').filter(Boolean);
+            const contract = (params.get('contract') || (pathParts[0] === 'token' && pathParts[1]) || '').trim();
+
+            if (!contract) {
+                document.getElementById('tkTitle').textContent = 'No contract address specified';
+                document.getElementById('tkSupply').textContent = '—';
+                return;
+            }
+            document.getElementById('tkContract').textContent = contract;
+
+            let decimals = 18;
+            let symbol = '';
+
+            try {
+                const listRes = await fetch('/tokens.json');
+                if (listRes.ok) {
+                    const listData = await listRes.json();
+                    const found = (listData.tokens || []).find(t => t.address.toLowerCase() === contract.toLowerCase());
+                    if (found) {
+                        symbol = found.symbol || '';
+                        decimals = Number(found.decimals ?? 18);
+                        document.getElementById('tkTitle').textContent = `${found.name} (${symbol})`;
+                        document.getElementById('tkBreadcrumb').textContent = symbol || found.name;
+                        document.getElementById('tkSymbol').textContent = symbol || '—';
+                        document.getElementById('tkDecimals').textContent = decimals;
+                        document.getElementById('tkNetwork').textContent = `Expanse (Chain ID ${found.chainId ?? 2})`;
+                        if (found.logoURI) {
+                            const img = document.getElementById('tkLogo');
+                            img.src = found.logoURI;
+                            img.style.display = 'block';
+                        }
+                    } else {
+                        document.getElementById('tkTitle').textContent = 'Contract Details';
+                    }
+                }
+            } catch (e) {}
+
+            async function rpcCall(method, rpcParams) {
+                const r = await fetch('/rpc', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        jsonrpc: '2.0',
+                        method: method,
+                        params: rpcParams,
+                        id: Date.now()
+                    })
+                });
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                const j = await r.json();
+                if (j.error) throw new Error(j.error.message || 'RPC error');
+                return j.result;
+            }
+
+            function formatUnits(hexVal, dec, maxFrac = 4) {
+                if (!hexVal || hexVal === '0x') return '0';
+                try {
+                    const raw = BigInt(hexVal);
+                    const factor = BigInt(10) ** BigInt(dec);
+                    const whole = raw / factor;
+                    const frac = dec > 0
+                        ? (raw % factor).toString().padStart(dec, '0').slice(0, maxFrac).replace(/0+$/, '')
+                        : '';
+                    return frac ? `${whole.toLocaleString()}.${frac}` : whole.toLocaleString();
+                } catch (e) {
+                    return '0';
+                }
+            }
+
+            function shortHex(h) {
+                if (!h || h.length < 14) return h || '—';
+                return `${h.slice(0, 8)}...${h.slice(-6)}`;
+            }
+
+            // 1. Total Supply (totalSupply() -> 0x18160ddd)
+            try {
+                const supplyHex = await rpcCall('eth_call', [{ to: contract, data: '0x18160ddd' }, 'latest']);
+                document.getElementById('tkSupply').textContent = supplyHex
+                    ? `${formatUnits(supplyHex, decimals, 2)} ${symbol}`.trim()
+                    : 'N/A';
+            } catch (e) {
+                document.getElementById('tkSupply').textContent = 'N/A';
+            }
+
+            // 2. Balance Check (balanceOf(address) -> 0x70a08231)
+            document.getElementById('balanceForm').addEventListener('submit', async (ev) => {
+                ev.preventDefault();
+                const addr = document.getElementById('walletInput').value.trim().replace(/^0x/i, '').toLowerCase();
+                const resEl = document.getElementById('balanceResult');
+                if (!/^[0-9a-f]{40}$/.test(addr)) {
+                    resEl.textContent = 'Please enter a valid 40-hex Expanse address (0x...).';
+                    return;
+                }
+                resEl.textContent = 'Querying balance...';
+                try {
+                    const balHex = await rpcCall('eth_call', [
+                        { to: contract, data: '0x70a08231' + addr.padStart(64, '0') },
+                        'latest'
+                    ]);
+                    resEl.textContent = balHex
+                        ? `Balance: ${formatUnits(balHex, decimals, 6)} ${symbol}`.trim()
+                        : 'No balance data returned.';
+                } catch (e) {
+                    resEl.textContent = 'Error querying RPC.';
+                }
+            });
+
+            // 3. Recent ERC-20 Transfers via eth_getLogs
+            const TRANSFER_TOPIC = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
+            const transfersBody = document.getElementById('transfersBody');
+            const transfersMeta = document.getElementById('transfersMeta');
+            const scanMoreBtn = document.getElementById('scanMoreBtn');
+            let currentFromBlock = 0;
+            let collectedLogs = [];
+
+            function renderTransfers(logs, fromBlk, latestBlk) {
+                const rangeCount = (latestBlk - fromBlk).toLocaleString();
+                transfersMeta.textContent = `Showing ${logs.length} transfer(s) across last ${rangeCount} blocks (#${fromBlk.toLocaleString()} – #${latestBlk.toLocaleString()})`;
+                if (!logs.length) {
+                    transfersBody.innerHTML = '<tr><td colspan="5" class="text-center py-4" style="color:var(--text-secondary);">No transfers found in this block range. Click "Scan older blocks" to search further back.</td></tr>';
+                    return;
+                }
+                transfersBody.innerHTML = logs.slice(0, 25).map(log => {
+                    const blkNum = parseInt(log.blockNumber, 16);
+                    const fromAddr = log.topics && log.topics[1] ? '0x' + log.topics[1].slice(-40) : '—';
+                    const toAddr = log.topics && log.topics[2] ? '0x' + log.topics[2].slice(-40) : '—';
+                    const amt = formatUnits(log.data, decimals, 4);
+                    return `
+                        <tr>
+                            <td class="mono-text"><a href="/tx/${log.transactionHash}" class="tx-link">${shortHex(log.transactionHash)}</a></td>
+                            <td><a href="/block/${blkNum}" class="tx-link">${blkNum.toLocaleString()}</a></td>
+                            <td class="mono-text" title="${fromAddr}">${shortHex(fromAddr)}</td>
+                            <td class="mono-text" title="${toAddr}">${shortHex(toAddr)}</td>
+                            <td class="text-end mono-text" style="font-weight:600;">${amt} ${symbol}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            try {
+                const latestHex = await rpcCall('eth_blockNumber', []);
+                const latestBlock = parseInt(latestHex, 16);
+                currentFromBlock = Math.max(0, latestBlock - 5000);
+
+                const initialLogs = await rpcCall('eth_getLogs', [{
+                    fromBlock: '0x' + currentFromBlock.toString(16),
+                    toBlock: '0x' + latestBlock.toString(16),
+                    address: contract,
+                    topics: [TRANSFER_TOPIC]
+                }]);
+
+                collectedLogs = (initialLogs || []).reverse();
+                renderTransfers(collectedLogs, currentFromBlock, latestBlock);
+                scanMoreBtn.style.display = 'inline-block';
+
+                scanMoreBtn.addEventListener('click', async () => {
+                    if (currentFromBlock <= 0) return;
+                    scanMoreBtn.disabled = true;
+                    scanMoreBtn.textContent = 'Scanning...';
+                    try {
+                        const prevTo = currentFromBlock - 1;
+                        const nextFrom = Math.max(0, currentFromBlock - 10000);
+                        const olderLogs = await rpcCall('eth_getLogs', [{
+                            fromBlock: '0x' + nextFrom.toString(16),
+                            toBlock: '0x' + prevTo.toString(16),
+                            address: contract,
+                            topics: [TRANSFER_TOPIC]
+                        }]);
+                        currentFromBlock = nextFrom;
+                        collectedLogs = collectedLogs.concat((olderLogs || []).reverse());
+                        renderTransfers(collectedLogs, currentFromBlock, latestBlock);
+                    } catch (e) {
+                        transfersMeta.textContent = 'Error scanning older blocks via RPC.';
+                    } finally {
+                        scanMoreBtn.disabled = false;
+                        scanMoreBtn.textContent = 'Scan older blocks (-10,000)';
+                    }
+                });
+            } catch (e) {
+                transfersMeta.textContent = 'Could not load recent transfers.';
+                transfersBody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-danger">Error querying Transfer logs from RPC.</td></tr>';
+            }
+        })();
+    </script>
+</body>
+
+</html>

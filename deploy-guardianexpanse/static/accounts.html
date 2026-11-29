@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,shrink-to-fit=no">
+    <link rel="icon" type="image/png" href="/static/img/expansefavicon.png">
+    <link rel="shortcut icon" type="image/png" href="/static/img/expansefavicon.png">
+    <link rel="apple-touch-icon" href="/static/img/expansefavicon.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-Zenh87qX5JnK2Jl0vWa8Ck2rdkQ2Bzep5IDxbcnCeuOxjzrPF/et3URy9Bv1WTRi" crossorigin="anonymous">
+    <link rel="stylesheet" href="/static/css/main.min.2.css">
+    <link rel="stylesheet" href="/static/css/custom.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-OERcA2EqjJCMA+/3y+gxIOqMEjwtxJY7qPCqsdltbNJuaOe923+mo//f6V8Qbsw3" crossorigin="anonymous"></script>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="description" content="Expanse Top Accounts & Rich List - Guardian Expanse">
+    <title>Top Accounts | Guardian Expanse</title>
+    <style>
+        .accounts-card {
+            background: var(--bg-card, #ffffff);
+            border: 1px solid var(--border-color, #e5e7eb);
+            border-radius: 16px;
+            padding: 1.75rem;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.03);
+        }
+        body.dark-theme .accounts-card {
+            background: var(--bg-card, #161a20);
+            border-color: var(--border-color, #262c36);
+        }
+        .overview-divider {
+            border-bottom: 1px solid var(--border-color, #e5e7eb);
+            padding-bottom: 0.75rem;
+            margin-bottom: 1.25rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-secondary, #6b7280);
+        }
+        .supply-headline {
+            font-size: 1.65rem;
+            font-weight: 700;
+            color: var(--text-primary, #111827);
+            margin-bottom: 0.35rem;
+        }
+        .accounts-sub {
+            font-size: 0.9rem;
+            color: var(--text-secondary, #6b7280);
+            margin-bottom: 1.5rem;
+        }
+        .controls-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            font-size: 0.88rem;
+            color: var(--text-secondary, #6b7280);
+        }
+        .accounts-table {
+            color: var(--text-primary, inherit);
+            margin-bottom: 0;
+            font-size: 0.88rem;
+        }
+        .accounts-table thead th {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--text-primary, #111827);
+            border-top: 1px solid var(--border-color, #e5e7eb);
+            border-bottom: 1px solid var(--border-color, #e5e7eb);
+            padding: 0.75rem 0.7rem;
+            white-space: nowrap;
+            user-select: none;
+        }
+        .accounts-table thead th.sortable {
+            cursor: pointer;
+        }
+        .accounts-table thead th.sortable:hover {
+            color: #0284c7;
+        }
+        .accounts-table tbody td {
+            padding: 0.72rem 0.7rem;
+            vertical-align: middle;
+            border-bottom: 1px solid var(--border-color, #e5e7eb);
+            color: var(--text-primary, inherit);
+        }
+        .accounts-table tbody tr:hover {
+            background-color: rgba(128, 128, 128, 0.04);
+        }
+        .addr-mono {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.86rem;
+            text-decoration: none;
+        }
+        .addr-mono:hover {
+            text-decoration: underline;
+        }
+        .type-badge {
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 0.18rem 0.55rem;
+            border-radius: 6px;
+            background: rgba(128, 128, 128, 0.1);
+            color: var(--text-secondary, #4b5563);
+        }
+        .type-badge.contract {
+            background: rgba(2, 132, 199, 0.12);
+            color: #0284c7;
+        }
+        body.dark-theme .type-badge.contract {
+            color: #38bdf8;
+        }
+        .pager-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-top: 1.1rem;
+            font-size: 0.86rem;
+            color: var(--text-secondary, #6b7280);
+        }
+        .pager-btns {
+            display: inline-flex;
+            gap: 0.25rem;
+        }
+        .pager-btn {
+            border: 1px solid var(--border-color, #e5e7eb);
+            background: var(--bg-card, #ffffff);
+            color: var(--text-primary, #111827);
+            padding: 0.32rem 0.68rem;
+            border-radius: 6px;
+            font-size: 0.84rem;
+            cursor: pointer;
+        }
+        body.dark-theme .pager-btn {
+            background: #1c2128;
+        }
+        .pager-btn.active {
+            background: #0284c7;
+            border-color: #0284c7;
+            color: #ffffff;
+            font-weight: 700;
+        }
+        .pager-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+
+<body>
+    <script>
+        if (localStorage.getItem('exp-theme') === 'dark') {
+            document.body.classList.add('dark-theme');
+        }
+    </script>
+    <header id="header">
+        <div class="container d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-3">
+                <a class="brand-logo" href="/" title="Explorer Guardian Expanse">
+                    <img src="/static/img/expanse-logo.png" onerror="this.onerror=null;this.src='https://expanse.readthedocs.io/en/latest/_images/expanse-homestead-documentation-logo.png';" alt="Expanse Logo" style="height: 30px; width: auto; object-fit: contain;">
+                    <span>Explorer <span style="font-weight:400; color:var(--text-secondary);">Guardian Expanse</span></span>
+                </a>
+                <button type="button" class="theme-toggle-btn" id="themeToggle" title="Toggle Dark/Light Theme">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="search-wrapper">
+                <form class="search-box" id="search" action="/search" method="get">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-secondary); margin-left:4px;">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input name="q" type="text" class="form-control" placeholder="Search your transaction, an address or a block">
+                    <button type="submit" title="Search">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                    </button>
+                </form>
+            </div>
+
+            <div class="d-flex align-items-center gap-3">
+                <a href="/accounts" class="nav-link" style="font-size:0.9rem; font-weight:600;">Accounts</a>
+                <a href="/tokens" class="nav-link" style="font-size:0.9rem; font-weight:500;">Tokens</a>
+                <a href="/blocks" class="nav-link" style="font-size:0.9rem; font-weight:500;">Blocks</a>
+                <a href="https://pool.guardianexpanse.com" target="_blank" rel="noopener noreferrer" class="nav-link" style="font-size:0.9rem; font-weight:500;">Mining Pool</a>
+            </div>
+        </div>
+    </header>
+
+    <main id="wrap">
+        <div class="container">
+            <div class="mb-3">
+                <a href="/" style="font-size:0.9rem; text-decoration:none;">Explorer Guardian Expanse</a>
+                <span style="color:var(--text-secondary); margin:0 6px;">/</span>
+                <span style="font-size:0.9rem; color:var(--text-secondary);">Accounts</span>
+            </div>
+
+            <div class="accounts-card">
+                <div class="overview-divider">Overview</div>
+                <div class="supply-headline" id="totalSupplyText">Total supply: Loading...</div>
+                <div class="accounts-sub" id="totalAccountsText">Loading indexed accounts...</div>
+
+                <div class="controls-bar">
+                    <div class="d-flex align-items-center gap-2">
+                        <select id="pageSizeSelect" class="form-select form-select-sm" style="width:auto;">
+                            <option value="20" selected>20</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                        <span>accounts</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <label for="accountSearch" class="mb-0">Search:</label>
+                        <input type="text" id="accountSearch" class="form-control form-control-sm" placeholder="0x... or Account/Contract" style="width:220px;">
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table accounts-table">
+                        <thead>
+                            <tr>
+                                <th style="width:65px;">#</th>
+                                <th>Address</th>
+                                <th class="sortable" data-sort="type" style="width:140px;">Type &#8693;</th>
+                                <th class="sortable" data-sort="balance" style="width:210px;">Balance &#9662;</th>
+                                <th style="width:130px;">Percent</th>
+                            </tr>
+                        </thead>
+                        <tbody id="accountsBody">
+                            <tr><td colspan="5" class="text-center py-4">Loading accounts...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="pager-bar">
+                    <div id="pagerInfo">Showing 0 to 0 of 0 entries</div>
+                    <div class="pager-btns" id="pagerControls"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer id="footer">
+        <div class="container">
+            <div class="row gy-4">
+                <div class="col-md-6">
+                    <div class="footer-heading">EXPLORER</div>
+                    <div class="row">
+                        <div class="col-6">
+                            <ul class="footer-list">
+                                <li><a href="/">Network Status</a></li>
+                                <li><a href="/blocks">Latest Blocks</a></li>
+                                <li><a href="/mempool">Mempool</a></li>
+                            </ul>
+                        </div>
+                        <div class="col-6">
+                            <ul class="footer-list">
+                                <li><a href="/accounts">Top Accounts</a></li>
+                                <li><a href="/tokens">ERC-20 Tokens</a></li>
+                                <li><a href="/api/v2" target="_blank" rel="noopener noreferrer">REST API v2</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="footer-heading">GUARDIAN EXPANSE ECOSYSTEM</div>
+                    <div class="row">
+                        <div class="col-6">
+                            <ul class="footer-list">
+                                <li><a href="https://guardianexpanse.com" target="_blank" rel="noopener noreferrer">Guardian Expanse</a></li>
+                                <li><a href="https://pool.guardianexpanse.com" target="_blank" rel="noopener noreferrer">FRKHash Mining Pool</a></li>
+                            </ul>
+                        </div>
+                        <div class="col-6">
+                            <ul class="footer-list">
+                                <li><a href="https://github.com/scientist1945" target="_blank" rel="noopener noreferrer">GitHub Repositories</a></li>
+                                <li><a href="/sendtx">Send Raw Transaction</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom d-flex flex-wrap justify-content-between align-items-center">
+                <span>Guardian Expanse Explorer &bull; Powered by Blockbook</span>
+                <span>Expanse Mainnet (EXP)</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.getElementById('themeToggle').addEventListener('click', function () {
+            document.body.classList.toggle('dark-theme');
+            localStorage.setItem('exp-theme', document.body.classList.contains('dark-theme') ? 'dark' : 'light');
+        });
+
+        (async function () {
+            let allAccounts = [];
+            let filtered = [];
+            let currentPage = 1;
+            let pageSize = 20;
+            let sortField = 'balance';
+            let sortAsc = false;
+
+            const bodyEl = document.getElementById('accountsBody');
+            const infoEl = document.getElementById('pagerInfo');
+            const controlsEl = document.getElementById('pagerControls');
+
+            function fmtBalance(val) {
+                const n = Number(val) || 0;
+                return n.toLocaleString('en-US', { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+            }
+
+            function applyFilterAndSort() {
+                const q = document.getElementById('accountSearch').value.trim().toLowerCase();
+                filtered = q
+                    ? allAccounts.filter(a => a.address.toLowerCase().includes(q) || a.type.toLowerCase().includes(q))
+                    : [...allAccounts];
+
+                filtered.sort((a, b) => {
+                    if (sortField === 'type') {
+                        return sortAsc ? a.type.localeCompare(b.type) : b.type.localeCompare(a.type);
+                    }
+                    return sortAsc ? a.balance - b.balance : b.balance - a.balance;
+                });
+
+                currentPage = 1;
+                renderTable();
+            }
+
+            function renderTable() {
+                const total = filtered.length;
+                const totalPages = Math.max(1, Math.ceil(total / pageSize));
+                if (currentPage > totalPages) currentPage = totalPages;
+
+                const startIdx = (currentPage - 1) * pageSize;
+                const pageItems = filtered.slice(startIdx, startIdx + pageSize);
+
+                if (!pageItems.length) {
+                    bodyEl.innerHTML = '<tr><td colspan="5" class="text-center py-4">No matching accounts found.</td></tr>';
+                    infoEl.textContent = 'Showing 0 to 0 of 0 entries';
+                    controlsEl.innerHTML = '';
+                    return;
+                }
+
+                bodyEl.innerHTML = pageItems.map(item => `
+                    <tr>
+                        <td>${item.rank}</td>
+                        <td><a href="/address/${item.address}" class="addr-mono">${item.address}</a></td>
+                        <td><span class="type-badge ${item.type === 'Contract' ? 'contract' : ''}">${item.type}</span></td>
+                        <td class="addr-mono">${fmtBalance(item.balance)}</td>
+                        <td>${Number(item.percent).toFixed(4)} %</td>
+                    </tr>
+                `).join('');
+
+                infoEl.textContent = `Showing ${startIdx + 1} to ${startIdx + pageItems.length} of ${total.toLocaleString()} entries`;
+
+                let btns = `<button class="pager-btn" ${currentPage === 1 ? 'disabled' : ''} data-page="${currentPage - 1}">&lsaquo;</button>`;
+                const maxButtons = 5;
+                let startPage = Math.max(1, currentPage - 2);
+                let endPage = Math.min(totalPages, startPage + maxButtons - 1);
+                if (endPage - startPage < maxButtons - 1) {
+                    startPage = Math.max(1, endPage - maxButtons + 1);
+                }
+                for (let p = startPage; p <= endPage; p++) {
+                    btns += `<button class="pager-btn ${p === currentPage ? 'active' : ''}" data-page="${p}">${p}</button>`;
+                }
+                btns += `<button class="pager-btn" ${currentPage === totalPages ? 'disabled' : ''} data-page="${currentPage + 1}">&rsaquo;</button>`;
+                controlsEl.innerHTML = btns;
+
+                controlsEl.querySelectorAll('.pager-btn[data-page]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const targetPage = Number(btn.dataset.page);
+                        if (targetPage >= 1 && targetPage <= totalPages) {
+                            currentPage = targetPage;
+                            renderTable();
+                        }
+                    });
+                });
+            }
+
+            document.getElementById('pageSizeSelect').addEventListener('change', (e) => {
+                pageSize = Number(e.target.value) || 20;
+                currentPage = 1;
+                renderTable();
+            });
+
+            document.getElementById('accountSearch').addEventListener('input', applyFilterAndSort);
+
+            document.querySelectorAll('th.sortable').forEach(th => {
+                th.addEventListener('click', () => {
+                    const field = th.dataset.sort;
+                    if (sortField === field) {
+                        sortAsc = !sortAsc;
+                    } else {
+                        sortField = field;
+                        sortAsc = false;
+                    }
+                    applyFilterAndSort();
+                });
+            });
+
+            try {
+                const res = await fetch('/accounts.json');
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const data = await res.json();
+                allAccounts = data.accounts || [];
+
+                const supplyNum = Number(data.totalSupply || 0);
+                document.getElementById('totalSupplyText').textContent =
+                    `Total supply: ${supplyNum.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} EXP`;
+
+                const totalAcc = Number(data.totalAccounts || allAccounts.length);
+                document.getElementById('totalAccountsText').innerHTML =
+                    `Total <strong>${totalAcc.toLocaleString('en-US')}</strong> indexed accounts (Top ${allAccounts.length.toLocaleString()} shown)`;
+
+                applyFilterAndSort();
+            } catch (e) {
+                bodyEl.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-danger">Error loading accounts.json</td></tr>';
+            }
+        })();
+    </script>
+</body>
+
+</html>

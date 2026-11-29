@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,shrink-to-fit=no">
+    <link rel="icon" type="image/png" href="/static/img/expansefavicon.png">
+    <link rel="shortcut icon" type="image/png" href="/static/img/expansefavicon.png">
+    <link rel="apple-touch-icon" href="/static/img/expansefavicon.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-Zenh87qX5JnK2Jl0vWa8Ck2rdkQ2Bzep5IDxbcnCeuOxjzrPF/et3URy9Bv1WTRi" crossorigin="anonymous">
+    <link rel="stylesheet" href="/static/css/main{{.Minified}}.css">
+    <link rel="stylesheet" href="/static/css/custom.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-OERcA2EqjJCMA+/3y+gxIOqMEjwtxJY7qPCqsdltbNJuaOe923+mo//f6V8Qbsw3" crossorigin="anonymous"></script>
+    <script src="/static/js/main{{.Minified}}.js"></script>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="description" content="{{.CoinLabel}} Block Explorer - Guardian Expanse">
+    <title>{{.CoinLabel}} Explorer | Guardian Expanse</title>
+</head>
+
+<body>
+    <script>
+        if (localStorage.getItem('exp-theme') === 'dark') {
+            document.body.classList.add('dark-theme');
+        }
+    </script>
+    <header id="header">
+        <div class="container d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-3">
+                <a class="brand-logo" href="/" title="Explorer Guardian Expanse">
+                    <img src="/static/img/expanse-logo.png" onerror="this.onerror=null;this.src='https://expanse.readthedocs.io/en/latest/_images/expanse-homestead-documentation-logo.png';" alt="Expanse Logo" style="height: 30px; width: auto; object-fit: contain;">
+                    <span>Explorer <span style="font-weight:400; color:var(--text-secondary);">Guardian Expanse</span></span>
+                </a>
+                <button type="button" class="theme-toggle-btn" id="themeToggle" title="Toggle Dark/Light Theme">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="search-wrapper">
+                <form class="search-box" id="search" action="/search" method="get">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-secondary); margin-left:4px;">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input name="q" type="text" class="form-control" placeholder="Search your transaction, an address or a block" autofocus>
+                    <button type="submit" title="Search">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                    </button>
+                </form>
+            </div>
+
+            <div class="d-flex align-items-center gap-3">
+                <a href="/accounts" class="nav-link" style="font-size:0.9rem; font-weight:500;">Accounts</a>
+                <a href="/tokens" class="nav-link" style="font-size:0.9rem; font-weight:500;">Tokens</a>
+                <a href="/blocks" class="nav-link" style="font-size:0.9rem; font-weight:500;">Blocks</a>
+                <a href="https://pool.guardianexpanse.com" target="_blank" rel="noopener noreferrer" class="nav-link" style="font-size:0.9rem; font-weight:500;">Mining Pool</a>
+            </div>
+        </div>
+    </header>
+
+    <main id="wrap">
+        <div class="container">
+            {{- template "specific" . -}}
+        </div>
+    </main>
+
+    <footer id="footer">
+        <div class="container">
+            <div class="row gy-4">
+                <div class="col-md-6">
+                    <div class="footer-heading">EXPLORER</div>
+                    <div class="row">
+                        <div class="col-6">
+                            <ul class="footer-list">
+                                <li><a href="/">Network Status</a></li>
+                                <li><a href="/blocks">Latest Blocks</a></li>
+                                <li><a href="/mempool">Mempool</a></li>
+                            </ul>
+                        </div>
+                        <div class="col-6">
+                            <ul class="footer-list">
+                                <li><a href="/sendtx">Broadcast Transaction</a></li>
+                                <li><a href="/api/v2" target="_blank" rel="noopener noreferrer">REST API v2</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="footer-heading">GUARDIAN EXPANSE ECOSYSTEM</div>
+                    <div class="row">
+                        <div class="col-6">
+                            <ul class="footer-list">
+                                <li><a href="https://guardianexpanse.com" target="_blank" rel="noopener noreferrer">Guardian Expanse</a></li>
+                                <li><a href="https://pool.guardianexpanse.com" target="_blank" rel="noopener noreferrer">FRKHash Mining Pool</a></li>
+                            </ul>
+                        </div>
+                        <div class="col-6">
+                            <ul class="footer-list">
+                                <li><a href="https://github.com/scientist1945" target="_blank" rel="noopener noreferrer">GitHub Repositories</a></li>
+                                <li><a href="/sendtx">Send Raw Transaction</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom d-flex flex-wrap justify-content-between align-items-center">
+                <span>Guardian Expanse Explorer &bull; Powered by Blockbook</span>
+                <span>Expanse Mainnet (EXP)</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.getElementById('themeToggle').addEventListener('click', function () {
+            document.body.classList.toggle('dark-theme');
+            localStorage.setItem('exp-theme', document.body.classList.contains('dark-theme') ? 'dark' : 'light');
+        });
+    </script>
+
+    <script>
+        (function () {
+            const MAX_DECIMALS = 4;
+            function trimAmountText(text) {
+                return text.replace(/(\d[\d\s]*)\.([\d\s]+)\s*([A-Za-z0-9]+\b)/g, function (match, intPart, fracPart, sym) {
+                    const cleanFrac = fracPart.replace(/\s+/g, '');
+                    if (cleanFrac.length <= MAX_DECIMALS) return match;
+                    const cut = cleanFrac.slice(0, MAX_DECIMALS).replace(/0+$/, '');
+                    return cut ? `${intPart.trim()}.${cut} ${sym}` : `${intPart.trim()} ${sym}`;
+                });
+            }
+            function formatAllAmounts(root) {
+                (root || document).querySelectorAll('.copyable, td, span').forEach(el => {
+                    if (el.dataset.trimmed === '1') return;
+                    if (!el.classList.contains('copyable') && el.children.length > 0) return;
+                    const full = el.textContent.replace(/\s+/g, ' ').trim();
+                    if (full.includes('.') && /\d\.\d+\s*[A-Za-z0-9]+\b/.test(full)) {
+                        const trimmed = trimAmountText(full);
+                        if (trimmed !== full) {
+                            el.setAttribute('title', full);
+                            el.textContent = trimmed;
+                            el.dataset.trimmed = '1';
+                        }
+                    }
+                });
+            }
+            document.addEventListener('DOMContentLoaded', () => formatAllAmounts(document));
+            formatAllAmounts(document);
+        })();
+    </script>
+</body>
+
+</html>

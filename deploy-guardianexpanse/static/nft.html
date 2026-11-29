@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,shrink-to-fit=no">
+    <link rel="icon" type="image/png" href="/static/img/expansefavicon.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+    <link rel="stylesheet" href="/static/css/main.min.2.css">
+    <link rel="stylesheet" href="/static/css/custom.css">
+    <title>NFT Contract Inspector | Guardian Expanse</title>
+    <style>
+        .nft-box {
+            background: var(--bg-card, #ffffff);
+            border: 1px solid var(--border-color, #e5e7eb);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1.25rem;
+        }
+        body.dark-theme .nft-box {
+            background: var(--bg-card, #161a20);
+            border-color: var(--border-color, #262c36);
+        }
+        .mono {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.85rem;
+            word-break: break-all;
+        }
+        .nft-preview-img {
+            max-width: 280px;
+            max-height: 280px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color, #e5e7eb);
+            object-fit: cover;
+        }
+        .meta-json {
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 0.9rem;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            overflow-x: auto;
+            margin-top: 0.75rem;
+        }
+    </style>
+</head>
+<body>
+    <script>
+        if (localStorage.getItem('exp-theme') === 'dark') {
+            document.body.classList.add('dark-theme');
+        }
+    </script>
+    <header id="header">
+        <div class="container d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-3">
+                <a class="brand-logo" href="/" title="Explorer Guardian Expanse">
+                    <img src="/static/img/expanse-logo.png" onerror="this.onerror=null;this.src='https://expanse.readthedocs.io/en/latest/_images/expanse-homestead-documentation-logo.png';" alt="Expanse Logo" style="height: 30px; width: auto; object-fit: contain;">
+                    <span>Explorer <span style="font-weight:400; color:var(--text-secondary);">Guardian Expanse</span></span>
+                </a>
+                <button type="button" class="theme-toggle-btn" id="themeToggle" title="Toggle Dark/Light Theme">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <a href="/accounts" class="nav-link" style="font-size:0.9rem; font-weight:500;">Accounts</a>
+                <a href="/tokens" class="nav-link" style="font-size:0.9rem; font-weight:500;">Tokens</a>
+                <a href="/nfts" class="nav-link" style="font-size:0.9rem; font-weight:600;">NFTs</a>
+                <a href="/blocks" class="nav-link" style="font-size:0.9rem; font-weight:500;">Blocks</a>
+                <a href="https://pool.guardianexpanse.com" target="_blank" rel="noopener noreferrer" class="nav-link" style="font-size:0.9rem; font-weight:500;">Mining Pool</a>
+            </div>
+        </div>
+    </header>
+
+    <main id="wrap">
+        <div class="container">
+            <div class="mb-3">
+                <a href="/" style="font-size:0.9rem; text-decoration:none;">Explorer Guardian Expanse</a>
+                <span style="color:var(--text-secondary); margin:0 6px;">/</span>
+                <a href="/nfts" style="font-size:0.9rem; text-decoration:none;">NFTs</a>
+                <span style="color:var(--text-secondary); margin:0 6px;">/</span>
+                <span id="crumbAddr" class="mono" style="color:var(--text-secondary);"></span>
+            </div>
+
+            <div class="nft-box">
+                <h1 class="h4 mb-1" id="colName">Loading NFT Collection...</h1>
+                <div class="mono mb-3" id="colAddr"></div>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div style="font-size:0.75rem; color:var(--text-secondary);">STANDARD / SYMBOL</div>
+                        <div class="fw-bold" id="colStd">ERC-721 / ERC-1155</div>
+                    </div>
+                    <div class="col-md-4">
+                        <div style="font-size:0.75rem; color:var(--text-secondary);">TOTAL SUPPLY</div>
+                        <div class="fw-bold" id="colSupply">—</div>
+                    </div>
+                    <div class="col-md-4">
+                        <div style="font-size:0.75rem; color:var(--text-secondary);">ADDRESS VIEW</div>
+                        <div><a id="addrPageLink" href="#">Open on Address Page &rarr;</a></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="nft-box">
+                <h2 class="h5 mb-3">Lookup Token ID &amp; Balance (ERC-721 / ERC-1155)</h2>
+                <div class="row g-2 mb-3">
+                    <div class="col-sm-3">
+                        <label class="form-label small mb-1">Token ID</label>
+                        <input type="number" min="0" id="tokenIdInput" class="form-control" value="1">
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label small mb-1">Holder Address (optional for ERC-1155 balanceOf)</label>
+                        <input type="text" id="holderInput" class="form-control" placeholder="0x...">
+                    </div>
+                    <div class="col-sm-3 d-flex align-items-end">
+                        <button class="btn btn-primary w-100" id="lookupBtn" type="button">Inspect Token</button>
+                    </div>
+                </div>
+                <div id="tokenResult" style="font-size:0.9rem;"></div>
+            </div>
+
+            <div class="nft-box">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h5 mb-0">Recent Transfer Events</h2>
+                    <button class="btn btn-sm btn-outline-secondary" id="scanMoreBtn" type="button">Scan Older Blocks</button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table align-middle" style="color:inherit; font-size:0.86rem;">
+                        <thead>
+                            <tr>
+                                <th>Tx Hash</th>
+                                <th>Block</th>
+                                <th>From</th>
+                                <th>To</th>
+                                <th>Token ID / Value</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logsBody">
+                            <tr><td colspan="5" class="text-center py-3">Scanning recent blocks...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.getElementById('themeToggle').addEventListener('click', function () {
+            document.body.classList.toggle('dark-theme');
+            localStorage.setItem('exp-theme', document.body.classList.contains('dark-theme') ? 'dark' : 'light');
+        });
+
+        (async function () {
+            const params = new URLSearchParams(window.location.search);
+            let contract = (params.get('contract') || '').trim();
+            if (!/^0x[0-9a-fA-F]{40}$/.test(contract)) {
+                const mPath = window.location.pathname.match(/^\/nft\/(0x[0-9a-fA-F]{40})(?:\/([0-9]+))?$/);
+                if (mPath) {
+                    contract = mPath[1];
+                    if (mPath[2]) {
+                        document.getElementById('tokenIdInput').value = mPath[2];
+                    }
+                }
+            }
+            if (params.get('id')) {
+                document.getElementById('tokenIdInput').value = params.get('id');
+            }
+
+            if (!/^0x[0-9a-fA-F]{40}$/.test(contract)) {
+                document.getElementById('colName').textContent = 'Invalid or missing NFT contract address';
+                return;
+            }
+
+            document.getElementById('crumbAddr').textContent = contract;
+            document.getElementById('colAddr').textContent = contract;
+            document.getElementById('addrPageLink').href = '/address/' + contract;
+
+            const IPFS_GATEWAYS = [
+                'https://dweb.link/ipfs/',
+                'https://ipfs.io/ipfs/',
+                'https://cloudflare-ipfs.com/ipfs/'
+            ];
+
+            async function rpc(method, p) {
+                const r = await fetch('/rpc', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ jsonrpc: '2.0', method, params: p, id: 1 })
+                });
+                const j = await r.json();
+                return j.result;
+            }
+
+            function decodeAbiString(hex) {
+                if (!hex || hex === '0x' || hex.length < 130) return '';
+                try {
+                    const offset = parseInt(hex.slice(2, 66), 16) * 2 + 2;
+                    const len = parseInt(hex.slice(offset, offset + 64), 16) * 2;
+                    const bytes = hex.slice(offset + 64, offset + 64 + len);
+                    let out = '';
+                    for (let i = 0; i < bytes.length; i += 2) {
+                        const code = parseInt(bytes.slice(i, i + 2), 16);
+                        if (code) out += String.fromCharCode(code);
+                    }
+                    return out.trim();
+                } catch (e) {
+                    return '';
+                }
+            }
+
+            function ipfsUrls(uri) {
+                if (!uri) return [];
+                if (uri.startsWith('ipfs://')) {
+                    const pathPart = uri.slice(7).replace(/^ipfs\//, '');
+                    return IPFS_GATEWAYS.map(gw => gw + pathPart);
+                }
+                const m = uri.match(/\/ipfs\/([^?#]+)(.*)$/);
+                if (m) {
+                    const cidPath = m[1];
+                    const rest = m[2] || '';
+                    const list = [uri];
+                    for (const gw of IPFS_GATEWAYS) {
+                        const candidate = gw + cidPath + rest;
+                        if (!list.includes(candidate)) list.push(candidate);
+                    }
+                    return list;
+                }
+                return [uri];
+            }
+
+            async function fetchJsonWithFallback(uri) {
+                const urls = ipfsUrls(uri);
+                for (const u of urls) {
+                    if (u.startsWith('data:application/json;base64,')) {
+                        try { return JSON.parse(atob(u.split(',')[1])); } catch (e) {}
+                    }
+                    try {
+                        const r = await fetch(u);
+                        if (r.ok) return await r.json();
+                    } catch (e) {}
+                }
+                return null;
+            }
+
+            const [nameHex, symHex, supHex, latestHex] = await Promise.all([
+                rpc('eth_call', [{ to: contract, data: '0x06fdde03' }, 'latest']),
+                rpc('eth_call', [{ to: contract, data: '0x95d89b41' }, 'latest']),
+                rpc('eth_call', [{ to: contract, data: '0x18160ddd' }, 'latest']),
+                rpc('eth_blockNumber', [])
+            ]);
+
+            const decodedName = decodeAbiString(nameHex);
+            const decodedSym = decodeAbiString(symHex);
+            const cLower = contract.toLowerCase();
+            let fallbackName = 'NFT Collection';
+            if (cLower === '0x68ec6fb897cfd11194a6e1b39437868879675ba0') fallbackName = 'BettaCatch';
+            if (cLower === '0xf16e3a9a4e7c28154014b87e172fe4b1f509fbeb') fallbackName = 'EastToken';
+
+            document.getElementById('colName').textContent = decodedName || fallbackName;
+            document.getElementById('colStd').textContent = decodedSym ? `${decodedSym} (ERC-721 / ERC-1155)` : 'ERC-1155 / ERC-721';
+            document.getElementById('colSupply').textContent = (supHex && supHex !== '0x') ? BigInt(supHex).toString() : '—';
+
+            async function lookupTokenId() {
+                const tid = BigInt(document.getElementById('tokenIdInput').value || '0');
+                const tidHex = tid.toString(16).padStart(64, '0');
+                const holder = document.getElementById('holderInput').value.trim();
+                const resEl = document.getElementById('tokenResult');
+                resEl.innerHTML = 'Querying contract and metadata...';
+
+                const [ownerHex, tokenUriHex, uri1155Hex] = await Promise.all([
+                    rpc('eth_call', [{ to: contract, data: '0x6352211e' + tidHex }, 'latest']),
+                    rpc('eth_call', [{ to: contract, data: '0xc87b56dd' + tidHex }, 'latest']),
+                    rpc('eth_call', [{ to: contract, data: '0x0e89341c' + tidHex }, 'latest'])
+                ]);
+
+                let html = '';
+                if (ownerHex && ownerHex.length >= 66 && BigInt(ownerHex) !== 0n) {
+                    const owner = '0x' + ownerHex.slice(-40);
+                    html += `<div><strong>Owner:</strong> <a href="/address/${owner}" class="mono">${owner}</a></div>`;
+                }
+
+                if (/^0x[0-9a-fA-F]{40}$/.test(holder)) {
+                    const acctHex = holder.toLowerCase().replace(/^0x/, '').padStart(64, '0');
+                    const balHex = await rpc('eth_call', [{ to: contract, data: '0x00fdd58e' + acctHex + tidHex }, 'latest']);
+                    const bal = (balHex && balHex !== '0x') ? BigInt(balHex).toString() : '0';
+                    html += `<div><strong>Balance of <span class="mono">${holder}</span>:</strong> ${bal}</div>`;
+                }
+
+                let rawUri = decodeAbiString(uri1155Hex) || decodeAbiString(tokenUriHex);
+                if (rawUri) {
+                    rawUri = rawUri.replace('{id}', tidHex);
+                    const imgCandidates = ipfsUrls(rawUri);
+                    html += `<div class="mt-1"><strong>URI:</strong> <span class="mono">${rawUri}</span></div>`;
+                    if (imgCandidates.length) {
+                        html += `<div class="mt-1"><strong>Gateway URL:</strong> <a href="${imgCandidates[0]}" target="_blank" rel="noopener noreferrer" class="mono">${imgCandidates[0]}</a></div>`;
+                    }
+
+                    const meta = await fetchJsonWithFallback(rawUri);
+                    if (meta) {
+                        if (meta.name) html += `<div class="mt-2"><strong>Name:</strong> ${meta.name}</div>`;
+                        if (meta.description) html += `<div class="mt-1"><strong>Description:</strong> ${meta.description}</div>`;
+                        const rawImg = meta.image || meta.image_url || '';
+                        const imgs = ipfsUrls(rawImg);
+                        if (imgs.length) {
+                            html += `<div class="mt-2"><img src="${imgs[0]}" onerror="if(this.dataset.gwIdx){const i=Number(this.dataset.gwIdx)+1;if(this.dataset.allGw){const arr=JSON.parse(this.dataset.allGw);if(i<arr.length){this.dataset.gwIdx=String(i);this.src=arr[i];return;}}}this.style.display='none';" data-gw-idx="0" data-all-gw='${JSON.stringify(imgs)}' class="nft-preview-img" alt="NFT Preview"></div>`;
+                        }
+                        html += `<pre class="meta-json">${JSON.stringify(meta, null, 2)}</pre>`;
+                    } else if (imgCandidates.length) {
+                        html += `<div class="mt-2"><img src="${imgCandidates[0]}" onerror="this.style.display='none'" class="nft-preview-img" alt="NFT Media"></div>`;
+                    }
+                } else {
+                    html += `<div style="color:var(--text-secondary);">No metadata URI returned for token ID ${tid.toString()}.</div>`;
+                }
+
+                resEl.innerHTML = html;
+            }
+
+            document.getElementById('lookupBtn').addEventListener('click', lookupTokenId);
+            lookupTokenId();
+
+            const TOPICS = [[
+                '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef',
+                '0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62',
+                '0x4a39dc06d4c0dbc64b70af90fd698a233a518aa5d07e595d983b8c0526c8f7fb'
+            ]];
+            let cursorBlock = parseInt(latestHex, 16);
+            const logsBody = document.getElementById('logsBody');
+            let renderedRows = [];
+
+            async function scanLogs(span = 25000) {
+                const toBlk = cursorBlock;
+                const fromBlk = Math.max(0, toBlk - span);
+                cursorBlock = Math.max(0, fromBlk - 1);
+
+                const logs = await rpc('eth_getLogs', [{
+                    address: contract,
+                    fromBlock: '0x' + fromBlk.toString(16),
+                    toBlock: '0x' + toBlk.toString(16),
+                    topics: TOPICS
+                }]) || [];
+
+                for (const lg of logs.reverse()) {
+                    const topic0 = (lg.topics && lg.topics[0] || '').toLowerCase();
+                    const blkNum = parseInt(lg.blockNumber, 16);
+                    let from = '0x0', to = '0x0', label = '—';
+
+                    if (topic0 === '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef') {
+                        from = lg.topics[1] ? '0x' + lg.topics[1].slice(-40) : '0x0';
+                        to = lg.topics[2] ? '0x' + lg.topics[2].slice(-40) : '0x0';
+                        label = lg.topics[3] ? ('ID #' + BigInt(lg.topics[3]).toString()) : (lg.data && lg.data !== '0x' ? BigInt(lg.data).toString() : '—');
+                    } else if (topic0 === '0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62') {
+                        from = lg.topics[2] ? '0x' + lg.topics[2].slice(-40) : '0x0';
+                        to = lg.topics[3] ? '0x' + lg.topics[3].slice(-40) : '0x0';
+                        if (lg.data && lg.data.length >= 130) {
+                            const idVal = BigInt('0x' + lg.data.slice(2, 66)).toString();
+                            const amtVal = BigInt('0x' + lg.data.slice(66, 130)).toString();
+                            label = `ID #${idVal} (x${amtVal})`;
+                        }
+                    } else {
+                        from = lg.topics[2] ? '0x' + lg.topics[2].slice(-40) : '0x0';
+                        to = lg.topics[3] ? '0x' + lg.topics[3].slice(-40) : '0x0';
+                        label = 'Batch Transfer';
+                    }
+
+                    renderedRows.push(`
+                        <tr>
+                            <td><a href="/tx/${lg.transactionHash}" class="mono">${lg.transactionHash.slice(0, 12)}...</a></td>
+                            <td><a href="/block/${blkNum}">${blkNum}</a></td>
+                            <td><a href="/address/${from}" class="mono">${from.slice(0, 10)}...${from.slice(-6)}</a></td>
+                            <td><a href="/address/${to}" class="mono">${to.slice(0, 10)}...${to.slice(-6)}</a></td>
+                            <td class="mono">${label}</td>
+                        </tr>
+                    `);
+                }
+
+                logsBody.innerHTML = renderedRows.length
+                    ? renderedRows.join('')
+                    : '<tr><td colspan="5" class="text-center py-3" style="color:var(--text-secondary);">No Transfer events in scanned range. Click "Scan Older Blocks" to search further back.</td></tr>';
+            }
+
+            document.getElementById('scanMoreBtn').addEventListener('click', () => scanLogs(75000));
+            scanLogs(25000);
+        })();
+    </script>
+</body>
+</html>

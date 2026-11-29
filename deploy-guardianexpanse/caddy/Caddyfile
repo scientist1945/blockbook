@@ -1,0 +1,63 @@
+explorer.guardianexpanse.com {
+    handle /accounts {
+        root * /opt/coins/blockbook/expanse/static
+        rewrite * /accounts.html
+        file_server
+    }
+
+    handle /accounts.json {
+        root * /opt/coins/blockbook/expanse/static
+        file_server
+    }
+
+    handle /tokens {
+        root * /opt/coins/blockbook/expanse/static
+        rewrite * /tokens.html
+        file_server
+    }
+
+    handle /tokens.json {
+        root * /opt/coins/blockbook/expanse/static
+        file_server
+    }
+
+    handle /token* {
+        root * /opt/coins/blockbook/expanse/static
+        rewrite * /token.html
+        file_server
+    }
+
+    handle /pool-api/stats {
+        rewrite * /api/stats
+        reverse_proxy https://pool.guardianexpanse.com {
+            header_up Host pool.guardianexpanse.com
+        }
+    }
+
+    handle /rpc {
+        @corsPreflight method OPTIONS
+        handle @corsPreflight {
+            header Access-Control-Allow-Origin "https://mint.guardianexpanse.com"
+            header Access-Control-Allow-Methods "POST, OPTIONS"
+            header Access-Control-Allow-Headers "Content-Type"
+            header Access-Control-Max-Age "86400"
+            respond "" 204
+        }
+
+        @notPost not method POST
+        respond @notPost 405
+
+        header Access-Control-Allow-Origin "https://mint.guardianexpanse.com"
+        rewrite * /
+        reverse_proxy http://127.0.0.1:8162 {
+            header_up Host 127.0.0.1:8162
+            header_down -Access-Control-Allow-Origin
+        }
+    }
+
+    reverse_proxy https://127.0.0.1:9162 {
+        transport http {
+            tls_insecure_skip_verify
+        }
+    }
+}
